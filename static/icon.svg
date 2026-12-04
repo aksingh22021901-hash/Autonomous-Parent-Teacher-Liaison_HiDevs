@@ -1,0 +1,37 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131B2E"/>
+      <stop offset="100%" stop-color="#070B14"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="18" y1="20" x2="110" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="45%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <radialGradient id="nodeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded Obsidian Crest Base -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bgGrad)" stroke="url(#goldGrad)" stroke-width="3.5"/>
+
+  <!-- Minimalist Golden Mortarboard Cap -->
+  <path d="M64 23L31 37.5L64 52L97 37.5L64 23Z" stroke="url(#goldGrad)" stroke-width="3.5" stroke-linejoin="round" fill="url(#goldGrad)" fill-opacity="0.12"/>
+  <path d="M46 44.5V56.5L64 64.5L82 56.5V44.5" stroke="url(#goldGrad)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M92 40V55" stroke="#FDE68A" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="92" cy="57.5" r="2.8" fill="#FDE68A"/>
+
+  <!-- Golden Infinity Liaison Bridge -->
+  <path d="M36 86C26 86 20 79.5 20 72C20 64.5 26 58 36 58C48 58 56 72 64 72C72 72 80 58 92 58C102 58 108 64.5 108 72C108 79.5 102 86 92 86C80 86 72 72 64 72C56 72 48 86 36 86Z" stroke="url(#goldGrad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Glowing Parent & Teacher Liaison Nodes -->
+  <circle cx="28" cy="72" r="11" fill="url(#nodeGlow)"/>
+  <circle cx="28" cy="72" r="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+
+  <circle cx="100" cy="72" r="11" fill="url(#nodeGlow)"/>
+  <circle cx="100" cy="72" r="5" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+</svg>
