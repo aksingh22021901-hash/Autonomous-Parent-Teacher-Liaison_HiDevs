@@ -1,138 +1,282 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduLiaison AI — Parent-Teacher & Child Guidance</title>
+  <title>EduLiaison AI — Executive Parent-Teacher & Academic Intelligence</title>
   <link rel="manifest" href="/static/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #070B14;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(245, 158, 11, 0.10) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.06) 0px, transparent 50%);
+      color: #F8FAFC;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+    }
+    .premium-input {
+      background: rgba(9, 13, 22, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #F8FAFC;
+      transition: all 0.2s ease;
+    }
+    .premium-input:focus {
+      outline: none;
+      border-color: #F59E0B;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      color: #090D16;
+      box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.35);
+      transition: all 0.2s ease;
+    }
+    .gold-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px -5px rgba(245, 158, 11, 0.5);
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
-  <header class="bg-indigo-600 text-white shadow">
-    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-      <div>
-        <h1 class="text-xl font-bold">EduLiaison AI</h1>
-        <p class="text-xs text-indigo-100">Autonomous Parent-Teacher & Academic Guidance System</p>
+<body class="min-h-screen selection:bg-amber-500/30 selection:text-amber-200">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#070B14]/80 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-extrabold text-lg">
+          ✦
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-amber-200 bg-clip-text text-transparent">EduLiaison AI</h1>
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live AI
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Executive Academic Intelligence & Parent-Teacher Liaison</p>
+        </div>
       </div>
-      <div class="flex gap-2">
-        <button id="installBtn" class="hidden bg-white text-indigo-700 px-3 py-1.5 rounded-lg text-sm font-semibold">Install App</button>
-        <a href="/docs" target="_blank" class="bg-indigo-500 hover:bg-indigo-400 px-3 py-1.5 rounded-lg text-sm">API Docs</a>
+      <div class="flex items-center gap-2.5">
+        <button id="installBtn" class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 border border-white/10 text-amber-300 transition">
+          ⬇ Install App
+        </button>
+        <a href="/docs" target="_blank" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 transition">
+          API Docs ↗
+        </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-400 font-semibold">TOTAL QUERIES</p><p id="mTotal" class="text-2xl font-bold mt-1">0</p></div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-400 font-semibold">AUTOMATION</p><p id="mAuto" class="text-2xl font-bold text-emerald-600 mt-1">0%</p></div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-400 font-semibold">CONFIDENCE</p><p id="mConf" class="text-2xl font-bold text-indigo-600 mt-1">0</p></div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-400 font-semibold">LATENCY</p><p id="mLatency" class="text-2xl font-bold text-amber-600 mt-1">0 ms</p></div>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <!-- Hero Banner -->
+    <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+      <div class="space-y-2 max-w-2xl">
+        <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-amber-400">AI-Powered Student Mentorship</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Understand Your Child's True Academic Potential</h2>
+        <p class="text-sm text-slate-400 leading-relaxed">Enter marks, attendance, and daily habits to get an instant AI diagnosis—highlighting strengths, hidden risks, and an actionable roadmap for parents.</p>
+      </div>
+      <button onclick="fillSampleChild()" class="shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition">
+        ✨ Fill Sample Child Data
+      </button>
     </div>
 
-    <div class="flex border-b border-slate-200 gap-6 text-sm font-semibold">
-      <button onclick="switchTab('analyze')" id="tabAnalyze" class="pb-2 border-b-2 border-indigo-600 text-indigo-600">Analyze My Child (Parent Guide)</button>
-      <button onclick="switchTab('parent')" id="tabParent" class="pb-2 text-slate-500 hover:text-slate-700">Parent Portal</button>
-      <button onclick="switchTab('teacher')" id="tabTeacher" class="pb-2 text-slate-500 hover:text-slate-700">Teacher Broadcast</button>
+    <!-- Live Metrics Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="glass-card p-5 rounded-2xl">
+        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Total Interactions</p>
+        <p id="mTotal" class="text-3xl font-extrabold text-white mt-1.5">0</p>
+      </div>
+      <div class="glass-card p-5 rounded-2xl">
+        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Automation Rate</p>
+        <p id="mAuto" class="text-3xl font-extrabold text-emerald-400 mt-1.5">0%</p>
+      </div>
+      <div class="glass-card p-5 rounded-2xl">
+        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">AI Confidence</p>
+        <p id="mConf" class="text-3xl font-extrabold text-amber-400 mt-1.5">0</p>
+      </div>
+      <div class="glass-card p-5 rounded-2xl">
+        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Response Speed</p>
+        <p id="mLatency" class="text-3xl font-extrabold text-indigo-400 mt-1.5">0 ms</p>
+      </div>
+    </div>
+
+    <!-- Segmented Navigation Tabs -->
+    <div class="inline-flex p-1.5 rounded-2xl bg-slate-900/90 border border-white/10 gap-1 flex-wrap">
+      <button onclick="switchTab('analyze')" id="tabAnalyze" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow">
+        🎯 Analyze My Child
+      </button>
+      <button onclick="switchTab('parent')" id="tabParent" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">
+        💬 Parent Portal
+      </button>
+      <button onclick="switchTab('teacher')" id="tabTeacher" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">
+        📢 Teacher Broadcast
+      </button>
     </div>
 
     <!-- TAB 1: ANALYZE CHILD -->
-    <div id="panelAnalyze" class="grid md:grid-cols-2 gap-6">
-      <div class="bg-white p-6 rounded-2xl shadow-sm border space-y-4">
-        <h2 class="text-lg font-bold">Enter Your Child's Academic Details</h2>
+    <div id="panelAnalyze" class="grid lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 glass-card p-6 sm:p-7 rounded-3xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-white">Student Academic Profile</h3>
+          <span class="text-[11px] text-slate-400">Step 1 of 1</span>
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="text-xs font-semibold text-slate-500">Child Name</label>
-            <input id="cName" placeholder="e.g., Kabir Singh" class="w-full mt-1 border rounded-lg p-2.5 text-sm" />
+            <label class="text-xs font-semibold text-slate-300">Child's Name</label>
+            <input id="cName" placeholder="e.g., Kabir Singh" class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm" />
           </div>
           <div>
-            <label class="text-xs font-semibold text-slate-500">Class / Grade</label>
-            <input id="cGrade" placeholder="e.g., Grade 9" class="w-full mt-1 border rounded-lg p-2.5 text-sm" />
+            <label class="text-xs font-semibold text-slate-300">Class / Grade</label>
+            <input id="cGrade" placeholder="e.g., Grade 9" class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm" />
           </div>
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-500">Attendance Percentage (%)</label>
-          <input id="cAtt" type="number" placeholder="e.g., 74" class="w-full mt-1 border rounded-lg p-2.5 text-sm" />
+          <label class="text-xs font-semibold text-slate-300">Attendance Percentage (%)</label>
+          <input id="cAtt" type="number" placeholder="e.g., 74" class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm" />
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-500">Subject-wise Marks / Performance</label>
-          <textarea id="cMarks" rows="2" placeholder="e.g., Maths: 48/100, Science: 82/100, English: 75/100, Hindi: 80/100" class="w-full mt-1 border rounded-lg p-2.5 text-sm"></textarea>
+          <label class="text-xs font-semibold text-slate-300">Subject-wise Marks / Scores</label>
+          <textarea id="cMarks" rows="2" placeholder="e.g., Maths: 48/100, Science: 82/100, English: 75/100" class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm"></textarea>
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-500">Study Habits, Screen Time & Teacher Remarks</label>
-          <textarea id="cHabits" rows="3" placeholder="e.g., Studies only before exams, 3 hours mobile gaming daily, teacher says distracted in Maths class." class="w-full mt-1 border rounded-lg p-2.5 text-sm"></textarea>
+          <label class="text-xs font-semibold text-slate-300">Daily Habits, Screen Time & Teacher Remarks</label>
+          <textarea id="cHabits" rows="3" placeholder="e.g., Studies only before exams, 3 hrs mobile gaming daily, distracted in Maths." class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm"></textarea>
         </div>
-        <button onclick="analyzeChild()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm">Analyze & Guide Parents</button>
+        <button onclick="analyzeChild()" class="gold-btn w-full font-extrabold py-3.5 rounded-xl text-sm tracking-wide">
+          Generate AI Guidance Report →
+        </button>
       </div>
 
-      <div class="bg-white p-6 rounded-2xl shadow-sm border">
-        <h2 class="text-lg font-bold mb-3">AI Academic Diagnosis & Parent Guide</h2>
-        <div id="cEmpty" class="text-slate-400 text-sm py-16 text-center">Fill your child's marks & habits on the left to see what's going right, what's going wrong, and your action plan.</div>
-        <div id="cLoading" class="hidden text-indigo-600 text-sm py-16 text-center font-medium">Analyzing child's performance with AI...</div>
+      <div class="lg:col-span-7 glass-card p-6 sm:p-7 rounded-3xl min-h-[460px] flex flex-col">
+        <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-5">
+          <h3 class="text-lg font-bold text-white">AI Diagnosis & Parenting Roadmap</h3>
+          <span class="text-xs text-amber-400 font-semibold">Gemini Intelligence</span>
+        </div>
+
+        <div id="cEmpty" class="my-auto text-center py-12 px-4 space-y-3">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl">🎓</div>
+          <p class="text-sm font-semibold text-slate-300">Ready to Analyze Your Child's Performance</p>
+          <p class="text-xs text-slate-400 max-w-md mx-auto">Enter marks and habits on the left (or click <span class="text-amber-400">Fill Sample Child Data</span> above) to see what's right, what's wrong, and your 30-day action plan.</p>
+        </div>
+
+        <div id="cLoading" class="hidden my-auto text-center py-16 space-y-3">
+          <div class="w-10 h-10 mx-auto border-2 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-sm font-semibold text-amber-300">Evaluating marks, attendance & behavioral patterns...</p>
+        </div>
+
         <div id="cResult" class="hidden space-y-4 text-sm">
-          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100">
-            <span class="text-xs font-bold text-indigo-600 uppercase">Overall Verdict</span>
-            <p id="gStatus" class="font-bold text-slate-800 mt-0.5"></p>
-            <p id="gSavedId" class="text-xs text-slate-500 mt-1"></p>
+          <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 to-indigo-500/10 border border-amber-500/30">
+            <span class="text-[11px] font-extrabold text-amber-400 uppercase tracking-wider">Overall Academic Verdict</span>
+            <p id="gStatus" class="text-base font-bold text-white mt-1"></p>
+            <p id="gSavedId" class="text-xs text-slate-300 mt-1.5"></p>
           </div>
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
-            <p class="font-bold text-emerald-800 mb-1">✅ Kya Sahi Chal Raha Hai (Strengths)</p>
-            <ul id="gRight" class="list-disc pl-5 space-y-1 text-emerald-900"></ul>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
+              <p class="font-bold text-emerald-300 mb-2 flex items-center gap-1.5">✅ Kya Sahi Chal Raha Hai</p>
+              <ul id="gRight" class="list-disc pl-4 space-y-1.5 text-xs text-emerald-100/90 leading-relaxed"></ul>
+            </div>
+            <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/25">
+              <p class="font-bold text-rose-300 mb-2 flex items-center gap-1.5">⚠️ Kya Galat / Risk Par Hai</p>
+              <ul id="gWrong" class="list-disc pl-4 space-y-1.5 text-xs text-rose-100/90 leading-relaxed"></ul>
+            </div>
           </div>
-          <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
-            <p class="font-bold text-rose-800 mb-1">⚠️ Kya Galat / Risk Par Hai (Concerns)</p>
-            <ul id="gWrong" class="list-disc pl-5 space-y-1 text-rose-900"></ul>
+
+          <div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/25">
+            <p class="font-bold text-indigo-300 mb-2">🎯 Parents Ke Liye Action Plan (Next 30 Days)</p>
+            <ul id="gPlan" class="list-disc pl-4 space-y-1.5 text-xs text-indigo-100/90 leading-relaxed"></ul>
           </div>
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-100">
-            <p class="font-bold text-amber-800 mb-1">🎯 Parents Ke Liye Action Plan (Next Steps)</p>
-            <ul id="gPlan" class="list-disc pl-5 space-y-1 text-amber-900"></ul>
+
+          <div id="gTeacherBox" class="hidden p-4 rounded-2xl bg-white/5 border border-white/10">
+            <p class="font-bold text-amber-300 mb-2">🗣️ Class Teacher Se Kya Baat Karein</p>
+            <ul id="gTeacher" class="list-disc pl-4 space-y-1.5 text-xs text-slate-300 leading-relaxed"></ul>
           </div>
         </div>
       </div>
     </div>
 
     <!-- TAB 2: PARENT PORTAL -->
-    <div id="panelParent" class="hidden grid md:grid-cols-2 gap-6">
-      <div class="bg-white p-6 rounded-2xl shadow-sm border space-y-4">
-        <h2 class="text-lg font-bold">Ask About Your Child</h2>
-        <select id="pStudentId" class="w-full border rounded-lg p-2.5 text-sm"></select>
-        <textarea id="pMessage" rows="4" placeholder="Type parent message..." class="w-full border rounded-lg p-2.5 text-sm"></textarea>
-        <button onclick="sendParentQuery()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm">Send Query to AI Liaison</button>
+    <div id="panelParent" class="hidden grid lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 glass-card p-6 sm:p-7 rounded-3xl space-y-4">
+        <h3 class="text-lg font-bold text-white">Direct Parent Liaison</h3>
+        <div>
+          <label class="text-xs font-semibold text-slate-300">Select Student</label>
+          <select id="pStudentId" class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm"></select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-300">Your Message or Concern</label>
+          <textarea id="pMessage" rows="4" placeholder="Ask about attendance, test scores, or schedule a meeting..." class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm"></textarea>
+        </div>
+        <button onclick="sendParentQuery()" class="gold-btn w-full font-extrabold py-3.5 rounded-xl text-sm">
+          Send Query to AI Liaison →
+        </button>
       </div>
-      <div class="bg-white p-6 rounded-2xl shadow-sm border">
-        <h2 class="text-lg font-bold mb-3">AI Liaison Response</h2>
-        <div id="pEmpty" class="text-slate-400 text-sm py-16 text-center">Submit a query on the left to see AI response.</div>
-        <div id="pLoading" class="hidden text-indigo-600 text-sm py-16 text-center">Processing with Gemini AI...</div>
-        <div id="pResult" class="hidden space-y-3 text-sm">
+
+      <div class="lg:col-span-7 glass-card p-6 sm:p-7 rounded-3xl min-h-[340px] flex flex-col">
+        <h3 class="text-lg font-bold text-white border-b border-white/10 pb-4 mb-5">AI Liaison Response</h3>
+        <div id="pEmpty" class="my-auto text-center py-12 text-xs text-slate-400">Select a student and send a query on the left to receive an instant response.</div>
+        <div id="pLoading" class="hidden my-auto text-center py-12 text-sm text-amber-300 font-semibold">Analyzing intent & generating reply...</div>
+        <div id="pResult" class="hidden space-y-4 text-sm">
           <div class="flex flex-wrap gap-2">
-            <span id="resIntent" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold"></span>
-            <span id="resSentiment" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold"></span>
-            <span id="resAction" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold"></span>
+            <span id="resIntent" class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-semibold"></span>
+            <span id="resSentiment" class="px-3 py-1 rounded-full bg-white/10 text-slate-200 border border-white/10 text-xs font-semibold"></span>
+            <span id="resAction" class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-semibold"></span>
           </div>
-          <div id="resReply" class="p-4 bg-slate-50 rounded-xl border leading-relaxed"></div>
+          <div id="resReply" class="p-4 rounded-2xl bg-slate-950/70 border border-white/10 text-slate-200 leading-relaxed"></div>
           <p id="resMeta" class="text-xs text-slate-400"></p>
         </div>
       </div>
     </div>
 
     <!-- TAB 3: TEACHER BROADCAST -->
-    <div id="panelTeacher" class="hidden max-w-2xl bg-white p-6 rounded-2xl shadow-sm border space-y-4">
-      <h2 class="text-lg font-bold">Send Proactive Teacher Update</h2>
-      <select id="tStudentId" class="w-full border rounded-lg p-2.5 text-sm"></select>
-      <textarea id="tNote" rows="3" placeholder="Enter classroom observation..." class="w-full border rounded-lg p-2.5 text-sm"></textarea>
-      <button onclick="sendBroadcast()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm">Generate & Dispatch Notification</button>
-      <div id="tResult" class="hidden p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-sm space-y-1">
-        <p id="tRecipient" class="font-bold text-emerald-800"></p>
-        <p id="tMsg" class="text-emerald-900"></p>
+    <div id="panelTeacher" class="hidden max-w-2xl glass-card p-6 sm:p-7 rounded-3xl space-y-4">
+      <h3 class="text-lg font-bold text-white">Proactive Teacher Broadcast</h3>
+      <div>
+        <label class="text-xs font-semibold text-slate-300">Select Student</label>
+        <select id="tStudentId" class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm"></select>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-300">Classroom Observation / Raw Note</label>
+        <textarea id="tNote" rows="3" placeholder="e.g., Scored 95% in Science lab and helped peers with circuit diagrams." class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm"></textarea>
+      </div>
+      <button onclick="sendBroadcast()" class="gold-btn w-full font-extrabold py-3.5 rounded-xl text-sm">
+        Craft & Dispatch Parent Update →
+      </button>
+      <div id="tResult" class="hidden p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-sm space-y-1.5">
+        <p id="tRecipient" class="font-bold text-emerald-300"></p>
+        <p id="tMsg" class="text-emerald-100/90 text-xs leading-relaxed"></p>
       </div>
     </div>
   </main>
 
   <script>
+    function fillSampleChild() {
+      switchTab('analyze');
+      cName.value = 'Kabir Singh';
+      cGrade.value = 'Grade 9';
+      cAtt.value = '72';
+      cMarks.value = 'Maths: 46/100, Science: 84/100, English: 78/100, Hindi: 81/100';
+      cHabits.value = 'Studies only 1 day before exams, 3 hours mobile gaming daily, teacher says distracted during Maths lectures.';
+    }
+
     function switchTab(t) {
       ['Analyze','Parent','Teacher'].forEach(x => {
         document.getElementById('panel'+x).classList.toggle('hidden', x.toLowerCase() !== t);
         const btn = document.getElementById('tab'+x);
-        btn.className = x.toLowerCase() === t ? 'pb-2 border-b-2 border-indigo-600 text-indigo-600' : 'pb-2 text-slate-500 hover:text-slate-700';
+        btn.className = x.toLowerCase() === t
+          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 shadow'
+          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition';
       });
     }
 
@@ -140,7 +284,7 @@
       try {
         const r = await fetch('/students');
         const list = await r.json();
-        const opts = list.map(s => `<option value="${s.id}">${s.id} - ${s.name} (${s.grade})</option>`).join('');
+        const opts = list.map(s => `<option value="${s.id}">${s.id} — ${s.name} (${s.grade})</option>`).join('');
         pStudentId.innerHTML = opts;
         tStudentId.innerHTML = opts;
       } catch (e) {}
@@ -172,10 +316,14 @@
         const d = await r.json();
         if (!r.ok) throw new Error(d.detail || 'Error');
         gStatus.innerText = d.guidance.overall_status;
-        gSavedId.innerText = `Saved to Student Records as ${d.student_id} — you can now also ask follow-up questions in Parent Portal!`;
+        gSavedId.innerText = `✓ Registered as ${d.student_id} — available in Parent Portal & Teacher Broadcast dropdowns.`;
         gRight.innerHTML = (d.guidance.what_is_right || []).map(i => `<li>${i}</li>`).join('');
         gWrong.innerHTML = (d.guidance.what_is_wrong || []).map(i => `<li>${i}</li>`).join('');
         gPlan.innerHTML = (d.guidance.parent_action_plan || []).map(i => `<li>${i}</li>`).join('');
+        if (d.guidance.teacher_discussion_points && d.guidance.teacher_discussion_points.length) {
+          gTeacher.innerHTML = d.guidance.teacher_discussion_points.map(i => `<li>${i}</li>`).join('');
+          gTeacherBox.classList.remove('hidden');
+        }
         cLoading.classList.add('hidden'); cResult.classList.remove('hidden');
         loadStudents();
       } catch (e) { cLoading.classList.add('hidden'); alert(e.message); }
@@ -191,9 +339,9 @@
         if (!r.ok) throw new Error(d.detail || 'Error');
         resIntent.innerText = 'Intent: ' + d.nlp_analysis.intent;
         resSentiment.innerText = 'Sentiment: ' + d.nlp_analysis.sentiment;
-        resAction.innerText = 'Action: ' + d.decision.action;
+        resAction.innerText = 'Decision: ' + d.decision.action;
         resReply.innerText = d.liaison_response;
-        resMeta.innerText = `Confidence: ${d.nlp_analysis.confidence} | Time: ${d.timeliness_ms} ms`;
+        resMeta.innerText = `Confidence: ${d.nlp_analysis.confidence}  •  Latency: ${d.timeliness_ms} ms`;
         pLoading.classList.add('hidden'); pResult.classList.remove('hidden'); loadMetrics();
       } catch (e) { pLoading.classList.add('hidden'); alert(e.message); }
     }
@@ -205,11 +353,23 @@
         const r = await fetch('/teacher-broadcast', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ student_id: tStudentId.value, note }) });
         const d = await r.json();
         if (!r.ok) throw new Error(d.detail || 'Error');
-        tRecipient.innerText = 'Sent to: ' + d.recipient;
+        tRecipient.innerText = '✓ Dispatched to ' + d.recipient;
         tMsg.innerText = d.message;
         tResult.classList.remove('hidden');
       } catch (e) { alert(e.message); }
     }
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault(); deferredPrompt = e;
+      installBtn.classList.remove('hidden');
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null; installBtn.classList.add('hidden');
+    });
 
     loadStudents(); loadMetrics();
   </script>
