@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduLiaison AI</title>
+  <link rel="manifest" href="/static/manifest.json" />
+  <meta name="theme-color" content="#4f46e5" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <header class="bg-indigo-600 text-white shadow-md sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div><h1 class="font-bold text-lg">EduLiaison AI</h1><p class="text-xs text-indigo-200">Autonomous Parent-Teacher System</p></div>
+      <div class="flex items-center gap-3">
+        <button id="installBtn" class="hidden bg-white text-indigo-600 text-xs font-semibold px-3 py-1.5 rounded-full shadow">Install App</button>
+        <a href="/docs" target="_blank" class="text-xs bg-indigo-700 px-3 py-1.5 rounded-lg">API Docs</a>
+      </div>
+    </div>
+  </header>
+  <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-500 font-semibold">TOTAL QUERIES</p><p id="mTotal" class="text-2xl font-bold mt-1">0</p></div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-500 font-semibold">AUTOMATION</p><p id="mAuto" class="text-2xl font-bold text-emerald-600 mt-1">0%</p></div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-500 font-semibold">CONFIDENCE</p><p id="mConf" class="text-2xl font-bold text-indigo-600 mt-1">0.00</p></div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-500 font-semibold">LATENCY</p><p id="mLatency" class="text-2xl font-bold text-amber-600 mt-1">0 ms</p></div>
+    </section>
+    <div class="flex gap-2 border-b">
+      <button onclick="switchTab('parent')" id="tabParent" class="px-4 py-2 font-semibold text-sm border-b-2 border-indigo-600 text-indigo-600">Parent Portal</button>
+      <button onclick="switchTab('teacher')" id="tabTeacher" class="px-4 py-2 font-semibold text-sm border-b-2 border-transparent text-slate-500">Teacher Broadcast</button>
+    </div>
+    <section id="panelParent" class="grid md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 rounded-xl shadow-sm border space-y-4">
+        <h2 class="font-bold text-lg">Ask About Your Child</h2>
+        <select id="pStudentId" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <option value="STU101">STU101 - Aarav Sharma (Grade 10)</option>
+          <option value="STU102">STU102 - Riya Verma (Grade 9)</option>
+        </select>
+        <textarea id="pMessage" rows="4" placeholder="Type parent message..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+        <div class="flex gap-2">
+          <button type="button" onclick="fillSample('attendance')" class="text-xs bg-slate-100 px-2.5 py-1 rounded">Attendance</button>
+          <button type="button" onclick="fillSample('grades')" class="text-xs bg-slate-100 px-2.5 py-1 rounded">Grades</button>
+          <button type="button" onclick="fillSample('urgent')" class="text-xs bg-slate-100 px-2.5 py-1 rounded">Escalation</button>
+        </div>
+        <button onclick="sendParentQuery()" class="w-full bg-indigo-600 text-white font-semibold py-2.5 rounded-lg text-sm">Send Query to AI Liaison</button>
+      </div>
+      <div class="bg-white p-6 rounded-xl shadow-sm border">
+        <h2 class="font-bold text-lg mb-3">AI Liaison Response</h2>
+        <div id="pLoading" class="hidden text-sm text-indigo-600 py-8 text-center">Analyzing intent & generating reply...</div>
+        <div id="pEmpty" class="text-sm text-slate-400 py-12 text-center">Submit a query on the left to see AI response.</div>
+        <div id="pResult" class="hidden space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <span id="resIntent" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700"></span>
+            <span id="resSentiment" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700"></span>
+            <span id="resAction" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700"></span>
+          </div>
+          <div id="resReply" class="bg-slate-50 p-4 rounded-lg border text-sm whitespace-pre-line"></div>
+          <p id="resMeta" class="text-xs text-slate-400"></p>
+        </div>
+      </div>
+    </section>
+    <section id="panelTeacher" class="hidden grid md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 rounded-xl shadow-sm border space-y-4">
+        <h2 class="font-bold text-lg">Send Proactive Student Update</h2>
+        <select id="tStudentId" class="w-full border rounded-lg px-3 py-2 text-sm">
+          <option value="STU101">STU101 - Aarav Sharma</option>
+          <option value="STU102">STU102 - Riya Verma</option>
+        </select>
+        <textarea id="tNote" rows="4" placeholder="Enter teacher observation..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+        <button onclick="sendBroadcast()" class="w-full bg-emerald-600 text-white font-semibold py-2.5 rounded-lg text-sm">Generate & Dispatch Update</button>
+      </div>
+      <div class="bg-white p-6 rounded-xl shadow-sm border">
+        <h2 class="font-bold text-lg mb-3">Dispatched Preview</h2>
+        <div id="tLoading" class="hidden text-sm text-emerald-600 py-8 text-center">Drafting notification...</div>
+        <div id="tEmpty" class="text-sm text-slate-400 py-12 text-center">Enter a note to dispatch a parent update.</div>
+        <div id="tResult" class="hidden space-y-3">
+          <span id="tRecipient" class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700"></span>
+          <div id="tMsg" class="bg-slate-50 p-4 rounded-lg border text-sm whitespace-pre-line"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    function switchTab(t){
+      document.getElementById('panelParent').classList.toggle('hidden',t!=='parent');
+      document.getElementById('panelTeacher').classList.toggle('hidden',t!=='teacher');
+    }
+    function fillSample(t){
+      if(t==='attendance'){pStudentId.value='STU102';pMessage.value="Hi, I am worried about Riya's attendance this month.";}
+      else if(t==='grades'){pStudentId.value='STU101';pMessage.value="How did Aarav perform in his recent exams?";}
+      else{pStudentId.value='STU102';pMessage.value="Urgent! Riya came home crying about bullying in class.";}
+    }
+    async function loadMetrics(){
+      try{
+        const r=await fetch('/metrics'),d=await r.json();
+        mTotal.innerText=d.total_interactions;
+        mAuto.innerText=d.automation_rate_percent+'%';
+        mConf.innerText=d.avg_nlp_confidence_accuracy;
+        mLatency.innerText=d.avg_communication_timeliness_ms+' ms';
+      }catch(e){}
+    }
+    async function sendParentQuery(){
+      const student_id=pStudentId.value,message=pMessage.value.trim();
+      if(!message)return alert('Enter message');
+      pEmpty.classList.add('hidden');pResult.classList.add('hidden');pLoading.classList.remove('hidden');
+      try{
+        const r=await fetch('/parent-query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({student_id,message})});
+        const d=await r.json();if(!r.ok)throw new Error(d.detail||'Error');
+        resIntent.innerText='Intent: '+d.nlp_analysis.intent;
+        resSentiment.innerText='Sentiment: '+d.nlp_analysis.sentiment;
+        resAction.innerText='Action: '+d.decision.action;
+        resReply.innerText=d.liaison_response;
+        resMeta.innerText=`Confidence: ${d.nlp_analysis.confidence} | Time: ${d.timeliness_ms} ms`;
+        pLoading.classList.add('hidden');pResult.classList.remove('hidden');loadMetrics();
+      }catch(e){pLoading.classList.add('hidden');alert(e.message);}
+    }
+    async function sendBroadcast(){
+      const student_id=tStudentId.value,note=tNote.value.trim();
+      if(!note)return alert('Enter note');
+      tEmpty.classList.add('hidden');tResult.classList.add('hidden');tLoading.classList.remove('hidden');
+      try{
+        const r=await fetch('/teacher-broadcast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({student_id,note})});
+        const d=await r.json();if(!r.ok)throw new Error(d.detail||'Error');
+        tRecipient.innerText='Sent to: '+d.recipient;
+        tMsg.innerText=d.message;
+        tLoading.classList.add('hidden');tResult.classList.remove('hidden');
+      }catch(e){tLoading.classList.add('hidden');alert(e.message);}
+    }
+    let dp;
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;installBtn.classList.remove('hidden');});
+    installBtn.onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;installBtn.classList.add('hidden');}};
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('/static/sw.js').catch(()=>{});
+    loadMetrics();
+  </script>
+</body>
+</html>
