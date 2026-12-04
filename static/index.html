@@ -1,136 +1,217 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduLiaison AI</title>
+  <title>EduLiaison AI — Parent-Teacher & Child Guidance</title>
   <link rel="manifest" href="/static/manifest.json" />
-  <meta name="theme-color" content="#4f46e5" />
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
-  <header class="bg-indigo-600 text-white shadow-md sticky top-0 z-10">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
-      <div><h1 class="font-bold text-lg">EduLiaison AI</h1><p class="text-xs text-indigo-200">Autonomous Parent-Teacher System</p></div>
-      <div class="flex items-center gap-3">
-        <button id="installBtn" class="hidden bg-white text-indigo-600 text-xs font-semibold px-3 py-1.5 rounded-full shadow">Install App</button>
-        <a href="/docs" target="_blank" class="text-xs bg-indigo-700 px-3 py-1.5 rounded-lg">API Docs</a>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <header class="bg-indigo-600 text-white shadow">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-bold">EduLiaison AI</h1>
+        <p class="text-xs text-indigo-100">Autonomous Parent-Teacher & Academic Guidance System</p>
+      </div>
+      <div class="flex gap-2">
+        <button id="installBtn" class="hidden bg-white text-indigo-700 px-3 py-1.5 rounded-lg text-sm font-semibold">Install App</button>
+        <a href="/docs" target="_blank" class="bg-indigo-500 hover:bg-indigo-400 px-3 py-1.5 rounded-lg text-sm">API Docs</a>
       </div>
     </div>
   </header>
-  <main class="max-w-5xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
-    <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-500 font-semibold">TOTAL QUERIES</p><p id="mTotal" class="text-2xl font-bold mt-1">0</p></div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-500 font-semibold">AUTOMATION</p><p id="mAuto" class="text-2xl font-bold text-emerald-600 mt-1">0%</p></div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-500 font-semibold">CONFIDENCE</p><p id="mConf" class="text-2xl font-bold text-indigo-600 mt-1">0.00</p></div>
-      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-500 font-semibold">LATENCY</p><p id="mLatency" class="text-2xl font-bold text-amber-600 mt-1">0 ms</p></div>
-    </section>
-    <div class="flex gap-2 border-b">
-      <button onclick="switchTab('parent')" id="tabParent" class="px-4 py-2 font-semibold text-sm border-b-2 border-indigo-600 text-indigo-600">Parent Portal</button>
-      <button onclick="switchTab('teacher')" id="tabTeacher" class="px-4 py-2 font-semibold text-sm border-b-2 border-transparent text-slate-500">Teacher Broadcast</button>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-400 font-semibold">TOTAL QUERIES</p><p id="mTotal" class="text-2xl font-bold mt-1">0</p></div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-400 font-semibold">AUTOMATION</p><p id="mAuto" class="text-2xl font-bold text-emerald-600 mt-1">0%</p></div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-400 font-semibold">CONFIDENCE</p><p id="mConf" class="text-2xl font-bold text-indigo-600 mt-1">0</p></div>
+      <div class="bg-white p-4 rounded-xl shadow-sm border"><p class="text-xs text-slate-400 font-semibold">LATENCY</p><p id="mLatency" class="text-2xl font-bold text-amber-600 mt-1">0 ms</p></div>
     </div>
-    <section id="panelParent" class="grid md:grid-cols-2 gap-6">
-      <div class="bg-white p-6 rounded-xl shadow-sm border space-y-4">
-        <h2 class="font-bold text-lg">Ask About Your Child</h2>
-        <select id="pStudentId" class="w-full border rounded-lg px-3 py-2 text-sm">
-          <option value="STU101">STU101 - Aarav Sharma (Grade 10)</option>
-          <option value="STU102">STU102 - Riya Verma (Grade 9)</option>
-        </select>
-        <textarea id="pMessage" rows="4" placeholder="Type parent message..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
-        <div class="flex gap-2">
-          <button type="button" onclick="fillSample('attendance')" class="text-xs bg-slate-100 px-2.5 py-1 rounded">Attendance</button>
-          <button type="button" onclick="fillSample('grades')" class="text-xs bg-slate-100 px-2.5 py-1 rounded">Grades</button>
-          <button type="button" onclick="fillSample('urgent')" class="text-xs bg-slate-100 px-2.5 py-1 rounded">Escalation</button>
-        </div>
-        <button onclick="sendParentQuery()" class="w-full bg-indigo-600 text-white font-semibold py-2.5 rounded-lg text-sm">Send Query to AI Liaison</button>
-      </div>
-      <div class="bg-white p-6 rounded-xl shadow-sm border">
-        <h2 class="font-bold text-lg mb-3">AI Liaison Response</h2>
-        <div id="pLoading" class="hidden text-sm text-indigo-600 py-8 text-center">Analyzing intent & generating reply...</div>
-        <div id="pEmpty" class="text-sm text-slate-400 py-12 text-center">Submit a query on the left to see AI response.</div>
-        <div id="pResult" class="hidden space-y-3">
-          <div class="flex flex-wrap gap-2">
-            <span id="resIntent" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700"></span>
-            <span id="resSentiment" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700"></span>
-            <span id="resAction" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700"></span>
+
+    <div class="flex border-b border-slate-200 gap-6 text-sm font-semibold">
+      <button onclick="switchTab('analyze')" id="tabAnalyze" class="pb-2 border-b-2 border-indigo-600 text-indigo-600">Analyze My Child (Parent Guide)</button>
+      <button onclick="switchTab('parent')" id="tabParent" class="pb-2 text-slate-500 hover:text-slate-700">Parent Portal</button>
+      <button onclick="switchTab('teacher')" id="tabTeacher" class="pb-2 text-slate-500 hover:text-slate-700">Teacher Broadcast</button>
+    </div>
+
+    <!-- TAB 1: ANALYZE CHILD -->
+    <div id="panelAnalyze" class="grid md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 rounded-2xl shadow-sm border space-y-4">
+        <h2 class="text-lg font-bold">Enter Your Child's Academic Details</h2>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-500">Child Name</label>
+            <input id="cName" placeholder="e.g., Kabir Singh" class="w-full mt-1 border rounded-lg p-2.5 text-sm" />
           </div>
-          <div id="resReply" class="bg-slate-50 p-4 rounded-lg border text-sm whitespace-pre-line"></div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500">Class / Grade</label>
+            <input id="cGrade" placeholder="e.g., Grade 9" class="w-full mt-1 border rounded-lg p-2.5 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500">Attendance Percentage (%)</label>
+          <input id="cAtt" type="number" placeholder="e.g., 74" class="w-full mt-1 border rounded-lg p-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500">Subject-wise Marks / Performance</label>
+          <textarea id="cMarks" rows="2" placeholder="e.g., Maths: 48/100, Science: 82/100, English: 75/100, Hindi: 80/100" class="w-full mt-1 border rounded-lg p-2.5 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500">Study Habits, Screen Time & Teacher Remarks</label>
+          <textarea id="cHabits" rows="3" placeholder="e.g., Studies only before exams, 3 hours mobile gaming daily, teacher says distracted in Maths class." class="w-full mt-1 border rounded-lg p-2.5 text-sm"></textarea>
+        </div>
+        <button onclick="analyzeChild()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm">Analyze & Guide Parents</button>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-sm border">
+        <h2 class="text-lg font-bold mb-3">AI Academic Diagnosis & Parent Guide</h2>
+        <div id="cEmpty" class="text-slate-400 text-sm py-16 text-center">Fill your child's marks & habits on the left to see what's going right, what's going wrong, and your action plan.</div>
+        <div id="cLoading" class="hidden text-indigo-600 text-sm py-16 text-center font-medium">Analyzing child's performance with AI...</div>
+        <div id="cResult" class="hidden space-y-4 text-sm">
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100">
+            <span class="text-xs font-bold text-indigo-600 uppercase">Overall Verdict</span>
+            <p id="gStatus" class="font-bold text-slate-800 mt-0.5"></p>
+            <p id="gSavedId" class="text-xs text-slate-500 mt-1"></p>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+            <p class="font-bold text-emerald-800 mb-1">✅ Kya Sahi Chal Raha Hai (Strengths)</p>
+            <ul id="gRight" class="list-disc pl-5 space-y-1 text-emerald-900"></ul>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-100">
+            <p class="font-bold text-rose-800 mb-1">⚠️ Kya Galat / Risk Par Hai (Concerns)</p>
+            <ul id="gWrong" class="list-disc pl-5 space-y-1 text-rose-900"></ul>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-100">
+            <p class="font-bold text-amber-800 mb-1">🎯 Parents Ke Liye Action Plan (Next Steps)</p>
+            <ul id="gPlan" class="list-disc pl-5 space-y-1 text-amber-900"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PARENT PORTAL -->
+    <div id="panelParent" class="hidden grid md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 rounded-2xl shadow-sm border space-y-4">
+        <h2 class="text-lg font-bold">Ask About Your Child</h2>
+        <select id="pStudentId" class="w-full border rounded-lg p-2.5 text-sm"></select>
+        <textarea id="pMessage" rows="4" placeholder="Type parent message..." class="w-full border rounded-lg p-2.5 text-sm"></textarea>
+        <button onclick="sendParentQuery()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm">Send Query to AI Liaison</button>
+      </div>
+      <div class="bg-white p-6 rounded-2xl shadow-sm border">
+        <h2 class="text-lg font-bold mb-3">AI Liaison Response</h2>
+        <div id="pEmpty" class="text-slate-400 text-sm py-16 text-center">Submit a query on the left to see AI response.</div>
+        <div id="pLoading" class="hidden text-indigo-600 text-sm py-16 text-center">Processing with Gemini AI...</div>
+        <div id="pResult" class="hidden space-y-3 text-sm">
+          <div class="flex flex-wrap gap-2">
+            <span id="resIntent" class="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold"></span>
+            <span id="resSentiment" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold"></span>
+            <span id="resAction" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold"></span>
+          </div>
+          <div id="resReply" class="p-4 bg-slate-50 rounded-xl border leading-relaxed"></div>
           <p id="resMeta" class="text-xs text-slate-400"></p>
         </div>
       </div>
-    </section>
-    <section id="panelTeacher" class="hidden grid md:grid-cols-2 gap-6">
-      <div class="bg-white p-6 rounded-xl shadow-sm border space-y-4">
-        <h2 class="font-bold text-lg">Send Proactive Student Update</h2>
-        <select id="tStudentId" class="w-full border rounded-lg px-3 py-2 text-sm">
-          <option value="STU101">STU101 - Aarav Sharma</option>
-          <option value="STU102">STU102 - Riya Verma</option>
-        </select>
-        <textarea id="tNote" rows="4" placeholder="Enter teacher observation..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
-        <button onclick="sendBroadcast()" class="w-full bg-emerald-600 text-white font-semibold py-2.5 rounded-lg text-sm">Generate & Dispatch Update</button>
+    </div>
+
+    <!-- TAB 3: TEACHER BROADCAST -->
+    <div id="panelTeacher" class="hidden max-w-2xl bg-white p-6 rounded-2xl shadow-sm border space-y-4">
+      <h2 class="text-lg font-bold">Send Proactive Teacher Update</h2>
+      <select id="tStudentId" class="w-full border rounded-lg p-2.5 text-sm"></select>
+      <textarea id="tNote" rows="3" placeholder="Enter classroom observation..." class="w-full border rounded-lg p-2.5 text-sm"></textarea>
+      <button onclick="sendBroadcast()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm">Generate & Dispatch Notification</button>
+      <div id="tResult" class="hidden p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-sm space-y-1">
+        <p id="tRecipient" class="font-bold text-emerald-800"></p>
+        <p id="tMsg" class="text-emerald-900"></p>
       </div>
-      <div class="bg-white p-6 rounded-xl shadow-sm border">
-        <h2 class="font-bold text-lg mb-3">Dispatched Preview</h2>
-        <div id="tLoading" class="hidden text-sm text-emerald-600 py-8 text-center">Drafting notification...</div>
-        <div id="tEmpty" class="text-sm text-slate-400 py-12 text-center">Enter a note to dispatch a parent update.</div>
-        <div id="tResult" class="hidden space-y-3">
-          <span id="tRecipient" class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700"></span>
-          <div id="tMsg" class="bg-slate-50 p-4 rounded-lg border text-sm whitespace-pre-line"></div>
-        </div>
-      </div>
-    </section>
+    </div>
   </main>
+
   <script>
-    function switchTab(t){
-      document.getElementById('panelParent').classList.toggle('hidden',t!=='parent');
-      document.getElementById('panelTeacher').classList.toggle('hidden',t!=='teacher');
+    function switchTab(t) {
+      ['Analyze','Parent','Teacher'].forEach(x => {
+        document.getElementById('panel'+x).classList.toggle('hidden', x.toLowerCase() !== t);
+        const btn = document.getElementById('tab'+x);
+        btn.className = x.toLowerCase() === t ? 'pb-2 border-b-2 border-indigo-600 text-indigo-600' : 'pb-2 text-slate-500 hover:text-slate-700';
+      });
     }
-    function fillSample(t){
-      if(t==='attendance'){pStudentId.value='STU102';pMessage.value="Hi, I am worried about Riya's attendance this month.";}
-      else if(t==='grades'){pStudentId.value='STU101';pMessage.value="How did Aarav perform in his recent exams?";}
-      else{pStudentId.value='STU102';pMessage.value="Urgent! Riya came home crying about bullying in class.";}
+
+    async function loadStudents() {
+      try {
+        const r = await fetch('/students');
+        const list = await r.json();
+        const opts = list.map(s => `<option value="${s.id}">${s.id} - ${s.name} (${s.grade})</option>`).join('');
+        pStudentId.innerHTML = opts;
+        tStudentId.innerHTML = opts;
+      } catch (e) {}
     }
-    async function loadMetrics(){
-      try{
-        const r=await fetch('/metrics'),d=await r.json();
-        mTotal.innerText=d.total_interactions;
-        mAuto.innerText=d.automation_rate_percent+'%';
-        mConf.innerText=d.avg_nlp_confidence_accuracy;
-        mLatency.innerText=d.avg_communication_timeliness_ms+' ms';
-      }catch(e){}
+
+    async function loadMetrics() {
+      try {
+        const r = await fetch('/metrics');
+        const d = await r.json();
+        mTotal.innerText = d.total_interactions;
+        mAuto.innerText = d.automation_rate_percent + '%';
+        mConf.innerText = d.avg_nlp_confidence_accuracy;
+        mLatency.innerText = d.avg_communication_timeliness_ms + ' ms';
+      } catch (e) {}
     }
-    async function sendParentQuery(){
-      const student_id=pStudentId.value,message=pMessage.value.trim();
-      if(!message)return alert('Enter message');
-      pEmpty.classList.add('hidden');pResult.classList.add('hidden');pLoading.classList.remove('hidden');
-      try{
-        const r=await fetch('/parent-query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({student_id,message})});
-        const d=await r.json();if(!r.ok)throw new Error(d.detail||'Error');
-        resIntent.innerText='Intent: '+d.nlp_analysis.intent;
-        resSentiment.innerText='Sentiment: '+d.nlp_analysis.sentiment;
-        resAction.innerText='Action: '+d.decision.action;
-        resReply.innerText=d.liaison_response;
-        resMeta.innerText=`Confidence: ${d.nlp_analysis.confidence} | Time: ${d.timeliness_ms} ms`;
-        pLoading.classList.add('hidden');pResult.classList.remove('hidden');loadMetrics();
-      }catch(e){pLoading.classList.add('hidden');alert(e.message);}
+
+    async function analyzeChild() {
+      const payload = {
+        name: cName.value.trim(),
+        grade: cGrade.value.trim() || 'Grade 10',
+        attendance_pct: parseFloat(cAtt.value) || 85,
+        subjects_marks: cMarks.value.trim(),
+        habits_and_remarks: cHabits.value.trim()
+      };
+      if (!payload.name || !payload.subjects_marks) return alert('Please enter child name and subject marks.');
+      cEmpty.classList.add('hidden'); cResult.classList.add('hidden'); cLoading.classList.remove('hidden');
+      try {
+        const r = await fetch('/analyze-child', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Error');
+        gStatus.innerText = d.guidance.overall_status;
+        gSavedId.innerText = `Saved to Student Records as ${d.student_id} — you can now also ask follow-up questions in Parent Portal!`;
+        gRight.innerHTML = (d.guidance.what_is_right || []).map(i => `<li>${i}</li>`).join('');
+        gWrong.innerHTML = (d.guidance.what_is_wrong || []).map(i => `<li>${i}</li>`).join('');
+        gPlan.innerHTML = (d.guidance.parent_action_plan || []).map(i => `<li>${i}</li>`).join('');
+        cLoading.classList.add('hidden'); cResult.classList.remove('hidden');
+        loadStudents();
+      } catch (e) { cLoading.classList.add('hidden'); alert(e.message); }
     }
-    async function sendBroadcast(){
-      const student_id=tStudentId.value,note=tNote.value.trim();
-      if(!note)return alert('Enter note');
-      tEmpty.classList.add('hidden');tResult.classList.add('hidden');tLoading.classList.remove('hidden');
-      try{
-        const r=await fetch('/teacher-broadcast',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({student_id,note})});
-        const d=await r.json();if(!r.ok)throw new Error(d.detail||'Error');
-        tRecipient.innerText='Sent to: '+d.recipient;
-        tMsg.innerText=d.message;
-        tLoading.classList.add('hidden');tResult.classList.remove('hidden');
-      }catch(e){tLoading.classList.add('hidden');alert(e.message);}
+
+    async function sendParentQuery() {
+      const message = pMessage.value.trim();
+      if (!message) return alert('Enter message');
+      pEmpty.classList.add('hidden'); pResult.classList.add('hidden'); pLoading.classList.remove('hidden');
+      try {
+        const r = await fetch('/parent-query', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ student_id: pStudentId.value, message }) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Error');
+        resIntent.innerText = 'Intent: ' + d.nlp_analysis.intent;
+        resSentiment.innerText = 'Sentiment: ' + d.nlp_analysis.sentiment;
+        resAction.innerText = 'Action: ' + d.decision.action;
+        resReply.innerText = d.liaison_response;
+        resMeta.innerText = `Confidence: ${d.nlp_analysis.confidence} | Time: ${d.timeliness_ms} ms`;
+        pLoading.classList.add('hidden'); pResult.classList.remove('hidden'); loadMetrics();
+      } catch (e) { pLoading.classList.add('hidden'); alert(e.message); }
     }
-    let dp;
-    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;installBtn.classList.remove('hidden');});
-    installBtn.onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;installBtn.classList.add('hidden');}};
-    if('serviceWorker' in navigator)navigator.serviceWorker.register('/static/sw.js').catch(()=>{});
-    loadMetrics();
+
+    async function sendBroadcast() {
+      const note = tNote.value.trim();
+      if (!note) return alert('Enter note');
+      try {
+        const r = await fetch('/teacher-broadcast', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ student_id: tStudentId.value, note }) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Error');
+        tRecipient.innerText = 'Sent to: ' + d.recipient;
+        tMsg.innerText = d.message;
+        tResult.classList.remove('hidden');
+      } catch (e) { alert(e.message); }
+    }
+
+    loadStudents(); loadMetrics();
   </script>
 </body>
 </html>

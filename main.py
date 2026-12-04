@@ -1,10 +1,10 @@
-import time
+﻿import time
 from fastapi import FastAPI, HTTPException
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from mock_db import STUDENTS
-from nlp_engine import analyze_parent_message, generate_liaison_reply
+from nlp_engine import analyze_parent_message, generate_liaison_reply, generate_parent_guidance
 from decision_engine import decide_action
 
 app = FastAPI(title="Autonomous Parent-Teacher Liaison")
@@ -85,3 +85,29 @@ def get_evaluation_metrics():
         "avg_nlp_confidence_accuracy": avg_confidence,
         "avg_communication_timeliness_ms": avg_latency
     }
+
+class ChildProfile(BaseModel):
+    name: str
+    grade: str
+    attendance_pct: float
+    subjects_marks: str
+    habits_and_remarks: str
+    parent_contact: str = "Parent"
+
+@app.get("/students")
+def list_students():
+    return [{"id": k, "name": v.get("name", k), "grade": v.get("grade", "")} for k, v in STUDENTS.items()]
+
+@app.post("/analyze-child")
+def analyze_child_profile(payload: ChildProfile):
+    new_id = f"STU{101 + len(STUDENTS)}"
+    STUDENTS[new_id] = {
+        "name": payload.name,
+        "grade": payload.grade,
+        "attendance": f"{payload.attendance_pct}%",
+        "grades": payload.subjects_marks,
+        "teacher_note": payload.habits_and_remarks,
+        "parent_contact": payload.parent_contact
+    }
+    guidance = generate_parent_guidance(payload.model_dump())
+    return {"student_id": new_id, "student": STUDENTS[new_id], "guidance": guidance}
