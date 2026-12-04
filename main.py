@@ -1,0 +1,84 @@
+import time
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from mock_db import STUDENTS
+from nlp_engine import analyze_parent_message, generate_liaison_reply
+from decision_engine import decide_action
+
+app = FastAPI(title="Autonomous Parent-Teacher Liaison")
+
+METRICS_LOG = {
+    "total_requests": 0,
+    "auto_resolved": 0,
+    "escalated": 0,
+    "response_times_ms": [],
+    "confidence_scores": []
+}
+
+class ParentQuery(BaseModel):
+    student_id: str
+    message: str
+
+class TeacherUpdate(BaseModel):
+    student_id: str
+    note: str
+
+@app.get("/")
+def health_check():
+    return {"status": "online", "service": "Autonomous Parent-Teacher Liaison"}
+
+@app.post("/parent-query")
+def handle_parent_query(payload: ParentQuery):
+    start_time = time.perf_counter()
+
+    student = STUDENTS.get(payload.student_id)
+    if not student:
+        raise HTTPException(status_code=404, detail="Student ID not found")
+
+    nlp_result = analyze_parent_message(payload.message)
+    decision = decide_action(nlp_result, student)
+    reply_text = generate_liaison_reply(student, payload.message, decision["action"])
+
+    elapsed_ms = round((time.perf_counter() - start_time) * 1000, 2)
+    METRICS_LOG["total_requests"] += 1
+    METRICS_LOG["response_times_ms"].append(elapsed_ms)
+    METRICS_LOG["confidence_scores"].append(nlp_result["confidence"])
+    if decision["auto_send"]:
+        METRICS_LOG["auto_resolved"] += 1
+    else:
+        METRICS_LOG["escalated"] += 1
+
+    return {
+        "student": student["name"],
+        "nlp_analysis": nlp_result,
+        "decision": decision,
+        "liaison_response": reply_text,
+        "timeliness_ms": elapsed_ms
+    }
+
+@app.post("/teacher-broadcast")
+def broadcast_student_update(update: TeacherUpdate):
+    student = STUDENTS.get(update.student_id)
+    if not student:
+        raise HTTPException(status_code=404, detail="Student ID not found")
+    
+    student["teacher_note"] = update.note
+    proactive_msg = generate_liaison_reply(student, "Send proactive teacher update to parent", "PROACTIVE_UPDATE")
+    return {
+        "status": "Dispatched",
+        "recipient": student["parent_contact"],
+        "message": proactive_msg
+    }
+
+@app.get("/metrics")
+def get_evaluation_metrics():
+    total = METRICS_LOG["total_requests"]
+    avg_latency = round(sum(METRICS_LOG["response_times_ms"]) / total, 2) if total else 0
+    avg_confidence = round(sum(METRICS_LOG["confidence_scores"]) / total, 3) if total else 0
+
+    return {
+        "total_interactions": total,
+        "automation_rate_percent": round((METRICS_LOG["auto_resolved"] / total) * 100, 1) if total else 0,
+        "avg_nlp_confidence_accuracy": avg_confidence,
+        "avg_communication_timeliness_ms": avg_latency
+    }
