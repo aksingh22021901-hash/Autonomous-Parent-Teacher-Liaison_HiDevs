@@ -1,14 +1,19 @@
 import time
 from fastapi import FastAPI, HTTPException
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 from pydantic import BaseModel
-from mock_db import STUDENTS, METRICS_LOG
+from mock_db import STUDENTS
 from nlp_engine import analyze_parent_message, generate_liaison_reply
-from decision_engine import evaluate_decision
+from decision_engine import decide_action
 
-app = FastAPI(title="Autonomous Parent-Teacher Liaison", version="1.0.0")
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app = FastAPI(title="Autonomous Parent-Teacher Liaison")
+
+METRICS_LOG = {
+    "total_requests": 0,
+    "auto_resolved": 0,
+    "escalated": 0,
+    "response_times_ms": [],
+    "confidence_scores": []
+}
 
 class ParentQuery(BaseModel):
     student_id: str
@@ -19,21 +24,22 @@ class TeacherUpdate(BaseModel):
     note: str
 
 @app.get("/")
-def serve_frontend():
-    return FileResponse("static/index.html")
+def health_check():
+    return {"status": "online", "service": "Autonomous Parent-Teacher Liaison"}
 
 @app.post("/parent-query")
 def handle_parent_query(payload: ParentQuery):
-    start_time = time.time()
+    start_time = time.perf_counter()
+
     student = STUDENTS.get(payload.student_id)
     if not student:
         raise HTTPException(status_code=404, detail="Student ID not found")
 
     nlp_result = analyze_parent_message(payload.message)
-    decision = evaluate_decision(nlp_result, student)
+    decision = decide_action(nlp_result, student)
     reply_text = generate_liaison_reply(student, payload.message, decision["action"])
 
-    elapsed_ms = round((time.time() - start_time) * 1000, 2)
+    elapsed_ms = round((time.perf_counter() - start_time) * 1000, 2)
     METRICS_LOG["total_requests"] += 1
     METRICS_LOG["response_times_ms"].append(elapsed_ms)
     METRICS_LOG["confidence_scores"].append(nlp_result["confidence"])
@@ -55,7 +61,7 @@ def broadcast_student_update(update: TeacherUpdate):
     student = STUDENTS.get(update.student_id)
     if not student:
         raise HTTPException(status_code=404, detail="Student ID not found")
-
+    
     student["teacher_note"] = update.note
     proactive_msg = generate_liaison_reply(student, "Send proactive teacher update to parent", "PROACTIVE_UPDATE")
     return {
