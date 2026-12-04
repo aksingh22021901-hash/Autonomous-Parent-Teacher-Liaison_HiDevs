@@ -16,3 +16,4 @@ STUDENTS = {
         "parent_contact": "parent_riya@example.com"
     }
 }
+METRICS_LOG = {'total_requests': 0, 'auto_resolved': 0, 'escalated': 0, 'response_times_ms': [], 'confidence_scores': []}
