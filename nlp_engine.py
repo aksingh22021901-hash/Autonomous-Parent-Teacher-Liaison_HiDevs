@@ -1,13 +1,10 @@
-import os
-import time
+﻿import os
 import json
-from dotenv import load_dotenv
+import time
 from google import genai
 from pydantic import BaseModel
 
-load_dotenv()
-
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 
 class IntentAnalysis(BaseModel):
     intent: str
@@ -15,10 +12,22 @@ class IntentAnalysis(BaseModel):
     confidence: float
     summary: str
 
-def _call_with_retry(prompt: str, config: dict = None, retries: int = 3):
-    models_to_try = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3-flash-preview"]
-    for attempt in range(retries):
-        model_name = models_to_try[attempt % len(models_to_try)]
+def _call_with_retry(prompt: str, config: dict = None, retries: int = 4):
+    models_to_try = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-flash-latest"]
+    try:
+        live = [
+            m.name.replace("models/", "")
+            for m in client.models.list()
+            if "generateContent" in (m.supported_actions or []) and "flash" in m.name.lower()
+        ]
+        for m in live:
+            if m not in models_to_try:
+                models_to_try.append(m)
+    except Exception:
+        pass
+
+    last_err = None
+    for model_name in models_to_try[:5]:
         try:
             return client.models.generate_content(
                 model=model_name,
@@ -26,11 +35,12 @@ def _call_with_retry(prompt: str, config: dict = None, retries: int = 3):
                 config=config
             )
         except Exception as e:
-            if "503" in str(e) or "429" in str(e):
-                time.sleep(1.5)
+            last_err = e
+            if any(k in str(e).lower() for k in ["503", "429", "404", "not found", "quota"]):
+                time.sleep(1)
                 continue
             raise e
-    raise RuntimeError("All model retries exhausted due to temporary high demand.")
+    raise RuntimeError(f"All Gemini models failed: {last_err}")
 
 def analyze_parent_message(message: str) -> dict:
     prompt = f"""
@@ -55,11 +65,12 @@ def generate_liaison_reply(student_data: dict, parent_msg: str, action_taken: st
     Student Info: {json.dumps(student_data)}
     Parent Message: "{parent_msg}"
     System Decision: {action_taken}
-    
+
     Write a clear, polite, factual response to the parent based ONLY on the student info provided. Do not hallucinate data.
     """
     response = _call_with_retry(prompt=prompt)
     return response.text.strip()
+
 def generate_parent_guidance(child_data: dict) -> dict:
     prompt = f"""You are an expert Indian school academic counselor and child mentor.
 Analyze this child's academic & behavioral details and guide the parents clearly in simple, warm Hinglish/English:
