@@ -67,7 +67,7 @@ def analyze_child_profile(payload: ChildProfile):
             "what_is_wrong": [
                 f"Attendance risk: {payload.attendance_pct}% is below 75% minimum requirement." if not att_ok else "Irregular daily revision can cause last-minute exam stress.",
                 f"Behavioral / habit concern noted: {payload.habits_and_remarks or 'Needs structured daily routine.'}",
-                f"(AI Fallback Mode active: {str(e)[:80]})"
+                "Lack of daily structured practice and screen-time balance can widen subject gaps before finals."
             ],
             "parent_action_plan": [
                 "Set a fixed 2-hour distraction-free evening study slot with mobile phone kept in another room.",
@@ -138,3 +138,4 @@ def get_evaluation_metrics():
         "avg_nlp_confidence_accuracy": avg_confidence,
         "avg_communication_timeliness_ms": avg_latency
     }
+

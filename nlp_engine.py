@@ -13,21 +13,22 @@ class IntentAnalysis(BaseModel):
     summary: str
 
 def _call_with_retry(prompt: str, config: dict = None, retries: int = 4):
-    models_to_try = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash", "gemini-flash-latest"]
+    models_to_try = [
+        "gemini-3-flash-preview",
+        "gemini-2.5-pro",
+        "gemini-2.5-flash-preview-05-20",
+        "gemini-2.0-flash-001",
+    ]
     try:
-        live = [
-            m.name.replace("models/", "")
-            for m in client.models.list()
-            if "generateContent" in (m.supported_actions or []) and "flash" in m.name.lower()
-        ]
-        for m in live:
-            if m not in models_to_try:
-                models_to_try.append(m)
+        for m in client.models.list():
+            name = getattr(m, "name", "").replace("models/", "")
+            if "gemini" in name.lower() and "embedding" not in name.lower() and name not in models_to_try:
+                models_to_try.insert(0, name)
     except Exception:
         pass
 
     last_err = None
-    for model_name in models_to_try[:5]:
+    for model_name in models_to_try[:8]:
         try:
             return client.models.generate_content(
                 model=model_name,
@@ -36,8 +37,8 @@ def _call_with_retry(prompt: str, config: dict = None, retries: int = 4):
             )
         except Exception as e:
             last_err = e
-            if any(k in str(e).lower() for k in ["503", "429", "404", "not found", "quota"]):
-                time.sleep(1)
+            if any(k in str(e).lower() for k in ["503", "429", "404", "not found", "quota", "unsupported"]):
+                time.sleep(0.8)
                 continue
             raise e
     raise RuntimeError(f"All Gemini models failed: {last_err}")
