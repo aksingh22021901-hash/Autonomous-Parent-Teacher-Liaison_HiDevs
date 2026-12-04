@@ -1,11 +1,14 @@
 import time
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from mock_db import STUDENTS
 from nlp_engine import analyze_parent_message, generate_liaison_reply
 from decision_engine import decide_action
 
 app = FastAPI(title="Autonomous Parent-Teacher Liaison")
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 METRICS_LOG = {
     "total_requests": 0,
@@ -24,8 +27,8 @@ class TeacherUpdate(BaseModel):
     note: str
 
 @app.get("/")
-def health_check():
-    return {"status": "online", "service": "Autonomous Parent-Teacher Liaison"}
+def serve_frontend():
+    return FileResponse("static/index.html")
 
 @app.post("/parent-query")
 def handle_parent_query(payload: ParentQuery):
