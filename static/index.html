@@ -84,7 +84,7 @@
       <div class="space-y-2 max-w-2xl">
         <span class="inline-block text-[11px] font-bold uppercase tracking-widest text-amber-400">AI-Powered Student Mentorship</span>
         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Understand Your Child's True Academic Potential</h2>
-        <p class="text-sm text-slate-400 leading-relaxed">Enter marks, attendance, and daily habits to get an instant AI diagnosis—highlighting strengths, hidden risks, and an actionable roadmap for parents.</p>
+        <p class="text-sm text-slate-400 leading-relaxed">Add any student's marks, attendance, and habits across any portal—get instant AI diagnosis, parent guidance, and smart teacher communication.</p>
       </div>
       <button onclick="fillSampleChild()" class="shrink-0 px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition">
         ✨ Fill Sample Child Data
@@ -129,7 +129,7 @@
       <div class="lg:col-span-5 glass-card p-6 sm:p-7 rounded-3xl space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-bold text-white">Student Academic Profile</h3>
-          <span class="text-[11px] text-slate-400">Step 1 of 1</span>
+          <span class="text-[11px] text-amber-400 font-semibold">Auto-Saves to All Portals</span>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -206,56 +206,114 @@
       </div>
     </div>
 
-    <!-- TAB 2: PARENT PORTAL -->
+    <!-- TAB 2: PARENT PORTAL (WITH INLINE CHILD REGISTRATION + GUIDANCE) -->
     <div id="panelParent" class="hidden grid lg:grid-cols-12 gap-6 items-start">
       <div class="lg:col-span-5 glass-card p-6 sm:p-7 rounded-3xl space-y-4">
-        <h3 class="text-lg font-bold text-white">Direct Parent Liaison</h3>
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-white">Direct Parent Liaison</h3>
+          <button onclick="toggleQuickAdd('parent')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+            + Add Your Child
+          </button>
+        </div>
+
+        <!-- Inline Add Child Form in Parent Portal -->
+        <div id="parentQuickAdd" class="hidden p-4 rounded-2xl bg-slate-950/90 border border-amber-500/30 space-y-3">
+          <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Register Your Child & Get Guidance</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="pqName" placeholder="Child Name" class="premium-input rounded-xl p-2.5 text-xs" />
+            <input id="pqGrade" placeholder="Class / Grade" class="premium-input rounded-xl p-2.5 text-xs" />
+          </div>
+          <input id="pqAtt" type="number" placeholder="Attendance % (e.g. 78)" class="premium-input w-full rounded-xl p-2.5 text-xs" />
+          <input id="pqMarks" placeholder="Marks (e.g. Maths 50/100, Science 85/100)" class="premium-input w-full rounded-xl p-2.5 text-xs" />
+          <textarea id="pqHabits" rows="2" placeholder="Habits / Remarks (e.g. Weak in Maths, 2h phone daily)" class="premium-input w-full rounded-xl p-2.5 text-xs"></textarea>
+          <button onclick="quickRegisterChild('parent')" class="gold-btn w-full font-bold py-2.5 rounded-xl text-xs">
+            Save Child & Generate Parent Guidance →
+          </button>
+        </div>
+
         <div>
           <label class="text-xs font-semibold text-slate-300">Select Student</label>
           <select id="pStudentId" class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm"></select>
         </div>
+
         <div>
-          <label class="text-xs font-semibold text-slate-300">Your Message or Concern</label>
-          <textarea id="pMessage" rows="4" placeholder="Ask about attendance, test scores, or schedule a meeting..." class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm"></textarea>
+          <label class="text-xs font-semibold text-slate-300">Ask Any Question or Share Concern</label>
+          <textarea id="pMessage" rows="4" placeholder="e.g., Mere bacche ke Maths marks kaise improve honge? Ya attendance kam hai toh kya karein?" class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm"></textarea>
         </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setParentPreset('Please check attendance percentage and let me know if there is any shortage risk.')" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300">📅 Attendance</button>
+          <button onclick="setParentPreset('Please share recent subject marks and guide us on weak subjects.')" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-slate-300">📊 Grades & Guidance</button>
+          <button onclick="setParentPreset('Urgent: My child is stressed about exams and bullying near bus stop. Need principal meeting.')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 text-xs text-rose-300">🚨 Escalate Issue</button>
+        </div>
+
         <button onclick="sendParentQuery()" class="gold-btn w-full font-extrabold py-3.5 rounded-xl text-sm">
           Send Query to AI Liaison →
         </button>
       </div>
 
-      <div class="lg:col-span-7 glass-card p-6 sm:p-7 rounded-3xl min-h-[340px] flex flex-col">
-        <h3 class="text-lg font-bold text-white border-b border-white/10 pb-4 mb-5">AI Liaison Response</h3>
-        <div id="pEmpty" class="my-auto text-center py-12 text-xs text-slate-400">Select a student and send a query on the left to receive an instant response.</div>
-        <div id="pLoading" class="hidden my-auto text-center py-12 text-sm text-amber-300 font-semibold">Analyzing intent & generating reply...</div>
+      <div class="lg:col-span-7 glass-card p-6 sm:p-7 rounded-3xl min-h-[380px] flex flex-col">
+        <h3 class="text-lg font-bold text-white border-b border-white/10 pb-4 mb-5">AI Liaison Response & Guidance</h3>
+        <div id="pEmpty" class="my-auto text-center py-12 text-xs text-slate-400">Select a student (or click <span class="text-amber-300 font-semibold">+ Add Your Child</span>) and send a query to receive AI guidance.</div>
+        <div id="pLoading" class="hidden my-auto text-center py-12 text-sm text-amber-300 font-semibold">Analyzing student profile & generating response...</div>
         <div id="pResult" class="hidden space-y-4 text-sm">
           <div class="flex flex-wrap gap-2">
             <span id="resIntent" class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 text-xs font-semibold"></span>
             <span id="resSentiment" class="px-3 py-1 rounded-full bg-white/10 text-slate-200 border border-white/10 text-xs font-semibold"></span>
             <span id="resAction" class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-semibold"></span>
           </div>
-          <div id="resReply" class="p-4 rounded-2xl bg-slate-950/70 border border-white/10 text-slate-200 leading-relaxed"></div>
+          <div id="resReply" class="p-4 rounded-2xl bg-slate-950/70 border border-white/10 text-slate-200 leading-relaxed whitespace-pre-line"></div>
           <p id="resMeta" class="text-xs text-slate-400"></p>
         </div>
       </div>
     </div>
 
-    <!-- TAB 3: TEACHER BROADCAST -->
-    <div id="panelTeacher" class="hidden max-w-2xl glass-card p-6 sm:p-7 rounded-3xl space-y-4">
-      <h3 class="text-lg font-bold text-white">Proactive Teacher Broadcast</h3>
-      <div>
-        <label class="text-xs font-semibold text-slate-300">Select Student</label>
-        <select id="tStudentId" class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm"></select>
+    <!-- TAB 3: TEACHER BROADCAST (WITH ADD STUDENT + STRUCTURED ACADEMIC REPORT) -->
+    <div id="panelTeacher" class="hidden grid lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 glass-card p-6 sm:p-7 rounded-3xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-white">Teacher Broadcast & Evaluation</h3>
+          <button onclick="toggleQuickAdd('teacher')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+            + Add Student
+          </button>
+        </div>
+
+        <!-- Inline Add Student Form in Teacher Portal -->
+        <div id="teacherQuickAdd" class="hidden p-4 rounded-2xl bg-slate-950/90 border border-amber-500/30 space-y-3">
+          <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">Add New Student Record</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <input id="tqName" placeholder="Student Name" class="premium-input rounded-xl p-2.5 text-xs" />
+            <input id="tqGrade" placeholder="Class / Grade" class="premium-input rounded-xl p-2.5 text-xs" />
+          </div>
+          <input id="tqAtt" type="number" placeholder="Attendance % (e.g. 82)" class="premium-input w-full rounded-xl p-2.5 text-xs" />
+          <input id="tqMarks" placeholder="Marks (e.g. Physics 88/100, Maths 55/100)" class="premium-input w-full rounded-xl p-2.5 text-xs" />
+          <textarea id="tqHabits" rows="2" placeholder="Classroom Behavior & Remarks" class="premium-input w-full rounded-xl p-2.5 text-xs"></textarea>
+          <button onclick="quickRegisterChild('teacher')" class="gold-btn w-full font-bold py-2.5 rounded-xl text-xs">
+            Save Student & Generate Report →
+          </button>
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-300">Select Student</label>
+          <select id="tStudentId" class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm"></select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-300">Classroom Observation / Marks & Behavior Note</label>
+          <textarea id="tNote" rows="4" placeholder="e.g., Scored 92% in Science lab but needs daily practice in Algebra and less distraction in class." class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm"></textarea>
+        </div>
+        <button onclick="sendBroadcast()" class="gold-btn w-full font-extrabold py-3.5 rounded-xl text-sm">
+          Craft & Dispatch Parent Update →
+        </button>
       </div>
-      <div>
-        <label class="text-xs font-semibold text-slate-300">Classroom Observation / Raw Note</label>
-        <textarea id="tNote" rows="3" placeholder="e.g., Scored 95% in Science lab and helped peers with circuit diagrams." class="premium-input w-full mt-1.5 rounded-xl p-3 text-sm"></textarea>
-      </div>
-      <button onclick="sendBroadcast()" class="gold-btn w-full font-extrabold py-3.5 rounded-xl text-sm">
-        Craft & Dispatch Parent Update →
-      </button>
-      <div id="tResult" class="hidden p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-sm space-y-1.5">
-        <p id="tRecipient" class="font-bold text-emerald-300"></p>
-        <p id="tMsg" class="text-emerald-100/90 text-xs leading-relaxed"></p>
+
+      <div class="lg:col-span-7 glass-card p-6 sm:p-7 rounded-3xl min-h-[360px] flex flex-col">
+        <h3 class="text-lg font-bold text-white border-b border-white/10 pb-4 mb-5">Dispatched Parent Communication</h3>
+        <div id="tEmpty" class="my-auto text-center py-12 text-xs text-slate-400">Select a student (or click <span class="text-amber-300 font-semibold">+ Add Student</span>) and enter your classroom observation to generate a parent report.</div>
+        <div id="tLoading" class="hidden my-auto text-center py-12 text-sm text-amber-300 font-semibold">Drafting professional parent update...</div>
+        <div id="tResult" class="hidden p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-sm space-y-2">
+          <p id="tRecipient" class="font-bold text-emerald-300"></p>
+          <p id="tMsg" class="text-emerald-100/90 text-xs leading-relaxed whitespace-pre-line"></p>
+        </div>
       </div>
     </div>
   </main>
@@ -270,6 +328,15 @@
       cHabits.value = 'Studies only 1 day before exams, 3 hours mobile gaming daily, teacher says distracted during Maths lectures.';
     }
 
+    function toggleQuickAdd(portal) {
+      const el = document.getElementById(portal + 'QuickAdd');
+      el.classList.toggle('hidden');
+    }
+
+    function setParentPreset(txt) {
+      pMessage.value = txt;
+    }
+
     function switchTab(t) {
       ['Analyze','Parent','Teacher'].forEach(x => {
         document.getElementById('panel'+x).classList.toggle('hidden', x.toLowerCase() !== t);
@@ -280,13 +347,17 @@
       });
     }
 
-    async function loadStudents() {
+    async function loadStudents(selectId = null) {
       try {
         const r = await fetch('/students');
         const list = await r.json();
         const opts = list.map(s => `<option value="${s.id}">${s.id} — ${s.name} (${s.grade})</option>`).join('');
         pStudentId.innerHTML = opts;
         tStudentId.innerHTML = opts;
+        if (selectId) {
+          pStudentId.value = selectId;
+          tStudentId.value = selectId;
+        }
       } catch (e) {}
     }
 
@@ -299,6 +370,43 @@
         mConf.innerText = d.avg_nlp_confidence_accuracy;
         mLatency.innerText = d.avg_communication_timeliness_ms + ' ms';
       } catch (e) {}
+    }
+
+    function renderGuidanceCard(d) {
+      gStatus.innerText = d.guidance.overall_status;
+      gSavedId.innerText = `✓ Registered as ${d.student_id} — synced across Parent Portal & Teacher Broadcast.`;
+      gRight.innerHTML = (d.guidance.what_is_right || []).map(i => `<li>${i}</li>`).join('');
+      gWrong.innerHTML = (d.guidance.what_is_wrong || []).map(i => `<li>${i}</li>`).join('');
+      gPlan.innerHTML = (d.guidance.parent_action_plan || []).map(i => `<li>${i}</li>`).join('');
+      if (d.guidance.teacher_discussion_points && d.guidance.teacher_discussion_points.length) {
+        gTeacher.innerHTML = d.guidance.teacher_discussion_points.map(i => `<li>${i}</li>`).join('');
+        gTeacherBox.classList.remove('hidden');
+      }
+      cEmpty.classList.add('hidden');
+      cLoading.classList.add('hidden');
+      cResult.classList.remove('hidden');
+    }
+
+    async function quickRegisterChild(prefix) {
+      const isP = prefix === 'parent';
+      const payload = {
+        name: (isP ? pqName.value : tqName.value).trim(),
+        grade: (isP ? pqGrade.value : tqGrade.value).trim() || 'Grade 10',
+        attendance_pct: parseFloat(isP ? pqAtt.value : tqAtt.value) || 85,
+        subjects_marks: (isP ? pqMarks.value : tqMarks.value).trim(),
+        habits_and_remarks: (isP ? pqHabits.value : tqHabits.value).trim()
+      };
+      if (!payload.name || !payload.subjects_marks) return alert('Please enter student name and marks.');
+      toggleQuickAdd(prefix);
+      switchTab('analyze');
+      cEmpty.classList.add('hidden'); cResult.classList.add('hidden'); cLoading.classList.remove('hidden');
+      try {
+        const r = await fetch('/analyze-child', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Error');
+        renderGuidanceCard(d);
+        await loadStudents(d.student_id);
+      } catch (e) { cLoading.classList.add('hidden'); alert(e.message); }
     }
 
     async function analyzeChild() {
@@ -315,17 +423,8 @@
         const r = await fetch('/analyze-child', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
         const d = await r.json();
         if (!r.ok) throw new Error(d.detail || 'Error');
-        gStatus.innerText = d.guidance.overall_status;
-        gSavedId.innerText = `✓ Registered as ${d.student_id} — available in Parent Portal & Teacher Broadcast dropdowns.`;
-        gRight.innerHTML = (d.guidance.what_is_right || []).map(i => `<li>${i}</li>`).join('');
-        gWrong.innerHTML = (d.guidance.what_is_wrong || []).map(i => `<li>${i}</li>`).join('');
-        gPlan.innerHTML = (d.guidance.parent_action_plan || []).map(i => `<li>${i}</li>`).join('');
-        if (d.guidance.teacher_discussion_points && d.guidance.teacher_discussion_points.length) {
-          gTeacher.innerHTML = d.guidance.teacher_discussion_points.map(i => `<li>${i}</li>`).join('');
-          gTeacherBox.classList.remove('hidden');
-        }
-        cLoading.classList.add('hidden'); cResult.classList.remove('hidden');
-        loadStudents();
+        renderGuidanceCard(d);
+        await loadStudents(d.student_id);
       } catch (e) { cLoading.classList.add('hidden'); alert(e.message); }
     }
 
@@ -349,14 +448,15 @@
     async function sendBroadcast() {
       const note = tNote.value.trim();
       if (!note) return alert('Enter note');
+      tEmpty.classList.add('hidden'); tResult.classList.add('hidden'); tLoading.classList.remove('hidden');
       try {
         const r = await fetch('/teacher-broadcast', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ student_id: tStudentId.value, note }) });
         const d = await r.json();
         if (!r.ok) throw new Error(d.detail || 'Error');
         tRecipient.innerText = '✓ Dispatched to ' + d.recipient;
         tMsg.innerText = d.message;
-        tResult.classList.remove('hidden');
-      } catch (e) { alert(e.message); }
+        tLoading.classList.add('hidden'); tResult.classList.remove('hidden');
+      } catch (e) { tLoading.classList.add('hidden'); alert(e.message); }
     }
 
     let deferredPrompt;
